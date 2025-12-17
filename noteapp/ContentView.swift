@@ -18,6 +18,25 @@ struct ContentView: View {
             List{
                 ForEach(items){item in
                     Text(item.title)
+                        .foregroundStyle(item .isCompleted == false ? Color.primary :
+                            Color.accentColor)
+                        .strikethrough(item .isCompleted)
+                        .italic(item.isCompleted)
+                        .swipeActions{
+                            Button(role: .destructive){ withAnimation{
+                                modelContext
+                                    .delete(item)
+                            }
+                            }label:{
+                                Label("Delete", systemImage: "trash")
+                            }
+                        }
+                        .swipeActions(edge: .leading){
+                            Button("Done", systemImage: item.isCompleted == false ? "checkmark.circle":"x.circle"){
+                                item.isCompleted.toggle()
+                            }
+                            .tint(item.isCompleted == false ? .green : .accentColor)
+                        }
                 }
             }
             .navigationTitle("Grocery List")
@@ -41,8 +60,20 @@ struct ContentView: View {
     }
 }
 #Preview("Second List"){
-    return ContentView()
+    let sampleData: [Item]=[
+        Item(title: "Bakery & Bread", isCompleted: false),
+        Item(title: "Meat & Seafood", isCompleted: false),
+        Item(title: "Cereals", isCompleted: .random()),
+        Item(title: "Cheese & Eggs", isCompleted: .random()),
+
+    ]
+    let container = try! ModelContainer(for: Item.self,configurations:ModelConfiguration(isStoredInMemoryOnly:true))
+    for item in sampleData{
+        container.mainContext.insert(item)
     }
+    return ContentView()
+        .modelContainer(container)
+}
 
 
 #Preview("First List") {
